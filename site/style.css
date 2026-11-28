@@ -297,6 +297,19 @@ code,
   line-height: 1;
 }
 
+/* Links inside body copy and recovery pages. Keep visited links readable. */
+.content-link:link,
+.content-link:visited {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.content-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 /* faq */
 .faq {
   display: grid;
