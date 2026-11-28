@@ -1,0 +1,35 @@
+name: Site checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate HTML and links
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the HTML5 parser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/site-checks"
+          "$RUNNER_TEMP/site-checks/bin/python" -m pip install html5lib==1.1 six==1.17.0 webencodings==0.5.1
+          echo "$RUNNER_TEMP/site-checks/bin" >> "$GITHUB_PATH"
+      - name: Validate HTML, local links and assets
+        run: python3 scripts/check-site.py
+      - name: Verify the CDN stylesheet checksum
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --max-time 30 --retry 2 \
+            https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css \
+            --output "$RUNNER_TEMP/font-awesome.css"
+          expected="$(python3 scripts/check-site.py --print-integrity)"
+          actual="sha512-$(openssl dgst -sha512 -binary "$RUNNER_TEMP/font-awesome.css" | openssl base64 -A)"
+          test "$expected" = "$actual"
