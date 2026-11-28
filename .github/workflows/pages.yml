@@ -5,7 +5,6 @@ on:
     branches: [main]
 
 permissions:
-  actions: read
   contents: read
   pages: write
   id-token: write
@@ -34,26 +33,47 @@ jobs:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: site
 
-      # The upload can finish before the deployment API can list the artifact.
-      - name: Wait for the Pages artifact to be visible
-        shell: bash
+      # Same-run downloads look up the exact ID through Actions Results, not REST.
+      - name: Require an uploaded artifact ID
         env:
-          GH_TOKEN: ${{ github.token }}
           PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
-        run: |
-          for attempt in {1..12}; do
-            if visible_id=$(gh api --method GET \
-              "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
-              -f "name=$PAGES_ARTIFACT_NAME" --jq '.artifacts[] | select(.expired == false) | .id') \
-              && [[ -n "$PAGES_ARTIFACT_ID" && "$visible_id" == "$PAGES_ARTIFACT_ID" ]]; then
-              exit 0
-            fi
-            if [[ "$attempt" -lt 12 ]]; then
-              sleep 5
-            fi
-          done
-          echo "::error::The Pages artifact did not become visible before deployment."
-          exit 1
+        run: test -n "$PAGES_ARTIFACT_ID"
+
+      - name: Verify uploaded artifact through Actions Results (1)
+        id: probe_1
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.upload.outputs.artifact_id }}
+          skip-decompress: true
+          path: ${{ runner.temp }}/pages-artifact-probe-1
+
+      - name: Wait before retrying the Results lookup
+        if: steps.probe_1.outcome == 'failure'
+        run: sleep 5
+
+      - name: Verify uploaded artifact through Actions Results (2)
+        id: probe_2
+        if: steps.probe_1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.upload.outputs.artifact_id }}
+          skip-decompress: true
+          path: ${{ runner.temp }}/pages-artifact-probe-2
+
+      - name: Wait before the final Results lookup
+        if: steps.probe_2.outcome == 'failure'
+        run: sleep 10
+
+      - name: Verify uploaded artifact through Actions Results (3)
+        id: probe_3
+        if: steps.probe_2.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.upload.outputs.artifact_id }}
+          skip-decompress: true
+          path: ${{ runner.temp }}/pages-artifact-probe-3
 
       - name: Deploy to GitHub Pages
         id: deployment
