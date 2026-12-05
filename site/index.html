@@ -122,20 +122,22 @@ brew install --cask vidp"
               Download for macOS</a
             >
             <ol class="steps">
-              <li>Verify the ZIP against the release’s SHA-256, then unzip it in Downloads</li>
+              <li>Verify the ZIP against the release’s SHA-256</li>
               <li>Follow the first-launch steps below, then move Vidp to Applications</li>
             </ol>
             <div class="note">
-              Vidp is not notarized. After verifying the download, keep the
-              extracted <code>vidp.app</code> in Downloads while running this
-              command. It makes read-only files writable and clears quarantine
-              from only that copy of Vidp.
+              Vidp is not notarized. Create a new, empty <code>Vidp-Install</code>
+              folder in Downloads and unzip the verified ZIP there. Check that
+              the extracted <code>vidp.app</code> is beside the ZIP before running
+              these commands. They change only that copy of Vidp.
               <div class="cmd" style="margin-top: 10px">
-                <pre><code>find "$HOME/Downloads/vidp.app" -type f ! -perm -u+w -exec chmod u+w {} + &amp;&amp;
-/usr/bin/xattr -dr com.apple.quarantine "$HOME/Downloads/vidp.app"</code></pre>
+                <pre><code>app="$HOME/Downloads/Vidp-Install/vidp.app"
+test -d "$app/Contents" &amp;&amp;
+  find "$app" -type f ! -perm -u+w -exec chmod u+w {} + &amp;&amp;
+  /usr/bin/xattr -dr com.apple.quarantine "$app"</code></pre>
                 <button
                   class="copy"
-                  data-copy="find &quot;$HOME/Downloads/vidp.app&quot; -type f ! -perm -u+w -exec chmod u+w {} + &amp;&amp; /usr/bin/xattr -dr com.apple.quarantine &quot;$HOME/Downloads/vidp.app&quot;"
+                  data-copy="app=&quot;$HOME/Downloads/Vidp-Install/vidp.app&quot;; test -d &quot;$app/Contents&quot; &amp;&amp; find &quot;$app&quot; -type f ! -perm -u+w -exec chmod u+w {} + &amp;&amp; /usr/bin/xattr -dr com.apple.quarantine &quot;$app&quot;"
                   aria-live="polite"
                 >
                   copy
@@ -146,7 +148,8 @@ brew install --cask vidp"
                 >Apple’s Open Anyway instructions</a
               > if macOS says it cannot verify the app. Do not override a
               warning that says it is damaged or contains malware.
-              Homebrew installs skip this.
+              Once the commands finish without errors, move that copy to
+              Applications and open it. These steps are for the direct ZIP download.
             </div>
           </div>
         </div>
