@@ -40,7 +40,7 @@
     <div class="wrap">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow" id="requirements">Free · macOS 26+</p>
+          <p class="eyebrow" id="requirements">Free · macOS 15+ · Apple Silicon</p>
           <h1>A player that <em>gets out of the way.</em></h1>
           <p class="sub">
             Vidp is a native Mac video player built on libmpv. Drag a file in,
@@ -122,24 +122,34 @@ brew install --cask vidp"
               Download for macOS</a
             >
             <ol class="steps">
-              <li>Unzip it and drag <code>vidp.app</code> into Applications</li>
-              <li>Launch it, then drop a file on the window</li>
+              <li>Verify the ZIP against the release’s SHA-256</li>
+              <li>Follow the first-launch steps below, then move Vidp to Applications</li>
             </ol>
             <div class="note">
-              Not notarized, so the first launch may be blocked. macOS 15 and
-              later removed right-click → Open, leaving only Done / Move to Bin.
-              Run this once:
+              Vidp is not notarized. Create a new, empty <code>Vidp-Install</code>
+              folder in Downloads and unzip the verified ZIP there. Check that
+              the extracted <code>vidp.app</code> is beside the ZIP before running
+              these commands. They change only that copy of Vidp.
               <div class="cmd" style="margin-top: 10px">
-                <pre><code>xattr -dr com.apple.quarantine /Applications/vidp.app</code></pre>
+                <pre><code>app="$HOME/Downloads/Vidp-Install/vidp.app"
+test -d "$app/Contents" &amp;&amp;
+  find "$app" -type f ! -perm -u+w -exec chmod u+w {} + &amp;&amp;
+  /usr/bin/xattr -dr com.apple.quarantine "$app"</code></pre>
                 <button
                   class="copy"
-                  data-copy="xattr -dr com.apple.quarantine /Applications/vidp.app"
+                  data-copy="app=&quot;$HOME/Downloads/Vidp-Install/vidp.app&quot;; test -d &quot;$app/Contents&quot; &amp;&amp; find &quot;$app&quot; -type f ! -perm -u+w -exec chmod u+w {} + &amp;&amp; /usr/bin/xattr -dr com.apple.quarantine &quot;$app&quot;"
                   aria-live="polite"
                 >
                   copy
                 </button>
               </div>
-              Homebrew installs skip this.
+              You can also follow
+              <a class="content-link" href="https://support.apple.com/en-us/102445"
+                >Apple’s Open Anyway instructions</a
+              > if macOS says it cannot verify the app. Do not override a
+              warning that says it is damaged or contains malware.
+              Once the commands finish without errors, move that copy to
+              Applications and open it. These steps are for the direct ZIP download.
             </div>
           </div>
         </div>
@@ -287,10 +297,10 @@ brew install --cask vidp"
           <div>
             <h3>Why won't the downloaded app open?</h3>
             <p>
-              It isn't notarized, and macOS 15 and later removed right-click →
-              Open, so the popup only offers Done / Move to Bin. Run
-              <code>xattr -dr com.apple.quarantine /Applications/vidp.app</code>
-              once and it opens.
+              Vidp isn’t notarized, so macOS may block the first launch.
+              Follow the steps under <a class="content-link" href="#install">Install</a>
+              for a verified copy. Don’t override a warning that says the app
+              is damaged or contains malware.
             </p>
           </div>
           <div>
