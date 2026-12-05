@@ -40,7 +40,7 @@
     <div class="wrap">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow" id="requirements">Free · macOS 26+</p>
+          <p class="eyebrow" id="requirements">Free · macOS 15+ · Apple Silicon</p>
           <h1>A player that <em>gets out of the way.</em></h1>
           <p class="sub">
             Vidp is a native Mac video player built on libmpv. Drag a file in,
@@ -126,9 +126,13 @@ brew install --cask vidp"
               <li>Launch it, then drop a file on the window</li>
             </ol>
             <div class="note">
-              Not notarized, so the first launch may be blocked. macOS 15 and
-              later removed right-click → Open, leaving only Done / Move to Bin.
-              Run this once:
+              Vidp is not notarized. Verify the ZIP’s SHA-256 from the official
+              release before opening it. If macOS cannot verify Vidp, try
+              opening the app once, then follow
+              <a class="content-link" href="https://support.apple.com/en-us/102445"
+                >Apple’s Open Anyway steps</a
+              > in System Settings → Privacy &amp; Security. For that same
+              verified copy, this one-app Terminal command is an alternative:
               <div class="cmd" style="margin-top: 10px">
                 <pre><code>xattr -dr com.apple.quarantine /Applications/vidp.app</code></pre>
                 <button
@@ -287,10 +291,10 @@ brew install --cask vidp"
           <div>
             <h3>Why won't the downloaded app open?</h3>
             <p>
-              It isn't notarized, and macOS 15 and later removed right-click →
-              Open, so the popup only offers Done / Move to Bin. Run
-              <code>xattr -dr com.apple.quarantine /Applications/vidp.app</code>
-              once and it opens.
+              Vidp isn’t notarized, so macOS may block the first launch.
+              Follow the steps under <a class="content-link" href="#install">Install</a>
+              for a verified copy. Don’t override a warning that says the app
+              is damaged or contains malware.
             </p>
           </div>
           <div>
